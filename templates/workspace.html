@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Video Workspace — VideoMind AI{% endblock %}
+
+{% block content %}
+<section
+  id="workspace-root"
+  class="workspace-section"
+  data-max-minutes="{{ max_duration_minutes | default(10) }}"
+  data-max-size-mb="{{ max_size_mb | default(250) }}"
+  data-initial-job-id="{{ initial_job_id | default('') }}"
+>
+  <div class="container container-narrow">
+    <!-- INPUT WORKSPACE -->
+    <div id="input-view">
+      <div class="page-intro">
+        <span class="eyebrow-pill">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          Video Input Workspace
+        </span>
+        <h1>Turn Your Video Into Knowledge</h1>
+        <p>Upload a video or paste a YouTube link to generate a detailed AI summary.</p>
+      </div>
+
+      <div class="health-strip" aria-label="Local AI engine readiness">
+        <div id="health-ffmpeg" class="health-badge">
+          <span class="health-dot" aria-hidden="true"></span>
+          <span class="health-label">FFmpeg: Checking...</span>
+        </div>
+        <div id="health-whisper" class="health-badge">
+          <span class="health-dot" aria-hidden="true"></span>
+          <span class="health-label">Whisper: Checking...</span>
+        </div>
+        <div id="health-ollama" class="health-badge">
+          <span class="health-dot" aria-hidden="true"></span>
+          <span class="health-label">Ollama: Checking...</span>
+        </div>
+      </div>
+
+      <div id="health-warning" class="inline-alert is-warning is-hidden" role="alert"></div>
+
+      <div class="workspace-card">
+        <div class="mode-tabs-wrap">
+          <div class="mode-tabs" role="tablist" aria-label="Video input mode">
+            <button
+              type="button"
+              id="tab-upload"
+              class="mode-tab is-active"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-upload"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              <span>Upload Video</span>
+            </button>
+            <button
+              type="button"
+              id="tab-youtube"
+              class="mode-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-youtube"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"></rect><polygon points="10 9 16 12 10 15 10 9"></polygon></svg>
+              <span>YouTube URL</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- MODE 1: UPLOAD VIDEO -->
+        <div id="panel-upload" role="tabpanel" aria-labelledby="tab-upload">
+          <input
+            type="file"
+            id="video-file-input"
+            class="sr-only"
+            accept=".mp4,.mov,.mkv,.webm,.avi,video/mp4,video/quicktime,video/x-matroska,video/webm,video/x-msvideo"
+          >
+
+          <div
+            id="upload-dropzone"
+            class="dropzone"
+            tabindex="0"
+            role="button"
+            aria-label="Upload video by dragging and dropping or browsing files"
+          >
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </div>
+            <h3>Drag and drop your video here</h3>
+            <p>Or choose a video file directly from your computer</p>
+            <button type="button" id="browse-files-btn" class="btn btn-secondary">Browse Files</button>
+            <div class="dropzone-limits">
+              Supported: {{ allowed_extensions | join(', ') }} &bull; Max {{ max_duration_minutes }} minutes &bull; Max {{ max_size_mb }} MB
+            </div>
+          </div>
+
+          <div id="selected-file-card" class="selected-file-card is-hidden">
+            <div class="selected-file-info">
+              <span id="selected-file-type" class="file-type-badge">MP4</span>
+              <div class="file-meta-text">
+                <div id="selected-file-name" class="file-meta-name">video.mp4</div>
+                <div id="selected-file-details" class="file-meta-details">0 MB</div>
+              </div>
+            </div>
+            <div class="selected-file-actions">
+              <button type="button" id="replace-file-btn" class="btn btn-secondary btn-sm">Replace</button>
+              <button type="button" id="remove-file-btn" class="btn btn-ghost btn-sm">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODE 2: YOUTUBE URL -->
+        <div id="panel-youtube" class="is-hidden" role="tabpanel" aria-labelledby="tab-youtube">
+          <label for="youtube-url-input" style="display:block; font-weight:600; margin-bottom:8px;">
+            Public YouTube Video URL
+          </label>
+          <div class="url-input-group">
+            <input
+              type="url"
+              id="youtube-url-input"
+              class="text-input"
+              placeholder="https://www.youtube.com/watch?v=..."
+              autocomplete="off"
+            >
+            <button type="button" id="preview-youtube-btn" class="btn btn-secondary">
+              Check Video
+            </button>
+          </div>
+          <p class="dropzone-limits" style="margin-top:10px;">
+            Supports public YouTube videos and Shorts up to {{ max_duration_minutes }} minutes. Private, DRM-protected, or restricted videos cannot be processed.
+          </p>
+
+          <div id="youtube-preview-card" class="youtube-preview-card is-hidden">
+            <img id="youtube-preview-thumb" class="youtube-thumb is-hidden" src="" alt="YouTube video thumbnail">
+            <div class="youtube-preview-meta">
+              <h4 id="youtube-preview-title">Video Title</h4>
+              <p id="youtube-preview-meta">Channel &bull; Duration</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="workspace-error" class="inline-alert is-error {% if not error_banner %}is-hidden{% endif %}" role="alert">
+          {{ error_banner | default('') }}
+        </div>
+
+        <div class="submit-row">
+          <button type="button" id="generate-summary-btn" class="btn btn-primary btn-lg">
+            <span>Generate Summary</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROCESSING VIEW -->
+    <div id="processing-view" class="is-hidden" aria-live="polite">
+      <div class="processing-card">
+        <div class="processing-header">
+          <svg id="processing-spinner" class="uiverse-spinner" viewBox="25 25 50 50" aria-hidden="true">
+            <circle r="20" cy="50" cx="50"></circle>
+          </svg>
+          <h2 id="processing-heading">Understanding Your Video...</h2>
+          <p id="processing-subtext">VideoMind AI is extracting the important information from your video.</p>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div id="processing-progress-fill" class="progress-fill"></div>
+        </div>
+
+        <ul id="processing-stage-list" class="stage-list">
+          <li class="stage-item"><span class="stage-marker">1</span><span>Receiving and validating video.</span></li>
+          <li class="stage-item"><span class="stage-marker">2</span><span>Extracting audio using FFmpeg.</span></li>
+          <li class="stage-item"><span class="stage-marker">3</span><span>Transcribing audio using Whisper.</span></li>
+          <li class="stage-item"><span class="stage-marker">4</span><span>Generating detailed summary using Ollama.</span></li>
+          <li class="stage-item"><span class="stage-marker">5</span><span>Preparing final results.</span></li>
+        </ul>
+
+        <div id="processing-error-box" class="inline-alert is-error is-hidden" role="alert"></div>
+
+        <div class="processing-actions">
+          <button type="button" id="retry-job-btn" class="btn btn-primary is-hidden">Retry Processing</button>
+          <button type="button" id="back-to-input-btn" class="btn btn-secondary is-hidden">Start Another Video</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/processing.js') }}"></script>
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

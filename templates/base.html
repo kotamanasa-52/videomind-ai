@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}VideoMind AI — Less Watching. More Understanding.{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a href="{{ url_for('landing_page') }}" class="brand-logo" aria-label="VideoMind AI Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+          </span>
+          <span class="brand-wordmark">
+            <span>VideoMind AI</span>
+            <small>Local Intelligence</small>
+          </span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary Navigation">
+          <a href="{{ url_for('landing_page') }}" class="nav-link {% if request.path == '/' %}is-active{% endif %}">Home</a>
+          <a href="{{ url_for('landing_page') }}#features" class="nav-link">Features</a>
+          <a href="{{ url_for('landing_page') }}#about" class="nav-link">About</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="{{ url_for('workspace_page') }}" class="btn btn-primary btn-sm">Get Started</a>
+        </div>
+
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          class="mobile-menu-btn"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+
+      <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile Navigation">
+        <a href="{{ url_for('landing_page') }}" class="nav-link">Home</a>
+        <a href="{{ url_for('landing_page') }}#features" class="nav-link">Features</a>
+        <a href="{{ url_for('landing_page') }}#about" class="nav-link">About</a>
+        <a href="{{ url_for('workspace_page') }}" class="btn btn-primary">Get Started</a>
+      </nav>
+    </header>
+
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <strong>VideoMind AI</strong>
+          <p>Less Watching. More Understanding. Private video intelligence powered by local AI.</p>
+        </div>
+
+        <nav class="footer-links" aria-label="Footer Navigation">
+          <a href="{{ url_for('landing_page') }}">Home</a>
+          <a href="{{ url_for('landing_page') }}#features">Features</a>
+          <a href="{{ url_for('landing_page') }}#about">About</a>
+          <a href="{{ url_for('workspace_page') }}">Get Started</a>
+        </nav>
+
+        <div class="footer-copy">
+          &copy; 2026 VideoMind AI. Runs locally with Whisper &amp; Ollama.
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

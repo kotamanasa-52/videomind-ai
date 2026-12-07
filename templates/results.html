@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Your Video Summary — VideoMind AI{% endblock %}
+
+{% block content %}
+<section class="results-section">
+  <div class="container">
+    {% if expired or not job %}
+    <div class="container-narrow" style="margin: 40px auto;">
+      <div class="workspace-card" style="text-align:center;">
+        <span class="eyebrow-pill"><span class="eyebrow-dot" aria-hidden="true"></span>Session Expired</span>
+        <h1 class="section-title" style="margin-top:16px;">This Summary Is No Longer Available</h1>
+        <p class="section-desc" style="margin-bottom:24px;">
+          VideoMind AI stores active summaries only for your current session and automatically removes temporary files after expiration.
+        </p>
+        <a href="{{ url_for('workspace_page') }}" class="btn btn-primary btn-lg">Summarize a New Video</a>
+      </div>
+    </div>
+    {% else %}
+    <div class="results-topbar">
+      <div>
+        <span class="eyebrow-pill">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          Results Workspace
+        </span>
+      </div>
+      <a href="{{ url_for('workspace_page') }}" id="new-video-btn" class="btn btn-secondary btn-sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        <span>Summarize Another Video</span>
+      </a>
+    </div>
+
+    <div class="results-grid">
+      <!-- LEFT: VIDEO PANEL -->
+      <aside class="bento-panel video-panel-sticky" aria-label="Original Video">
+        <div class="video-player-frame">
+          {% if job.source_type == 'upload' and job.video_meta.playable_local %}
+          <video id="local-video-player" controls preload="metadata">
+            <source src="{{ url_for('video_routes.stream_uploaded_media', job_id=job.job_id) }}">
+            Your browser cannot play this video format inline.
+          </video>
+          <div id="video-fallback-notice" class="video-fallback-box is-hidden">
+            <strong>Video playback is unavailable</strong>
+            <span style="font-size:0.86rem; color:#EDBECA;">
+              Your browser could not decode this container inline or the temporary stream expired, but your full AI summary remains available.
+            </span>
+          </div>
+          {% elif job.source_type == 'youtube' and job.video_meta.youtube_id and job.video_meta.playable_in_embed %}
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/{{ job.video_meta.youtube_id }}?rel=0"
+            title="{{ job.video_meta.title | default('YouTube video player') }}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+          {% else %}
+          <div class="video-fallback-box">
+            <strong>Embedded playback is unavailable for this video</strong>
+            <span style="font-size:0.86rem; color:#EDBECA;">
+              The uploader disabled embedding or local streaming is unavailable. Your generated summary remains intact on the right.
+            </span>
+            {% if job.video_meta.youtube_url %}
+            <a href="{{ job.video_meta.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="margin-top:6px;">
+              Open on YouTube
+            </a>
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="video-meta-badges">
+          <span class="meta-pill">
+            {% if job.source_type == 'youtube' %}YouTube Source{% else %}Uploaded File{% endif %}
+          </span>
+          {% if job.video_meta.duration_seconds %}
+          <span class="meta-pill">
+            Duration: {{ '%d:%02d' | format((job.video_meta.duration_seconds | int) // 60, (job.video_meta.duration_seconds | int) % 60) }}
+          </span>
+          {% endif %}
+          {% if job.video_meta.language %}
+          <span class="meta-pill">Lang: {{ job.video_meta.language | upper }}</span>
+          {% endif %}
+        </div>
+
+        <h2 class="video-title">{{ job.video_meta.title or job.video_meta.filename or 'Processed Video' }}</h2>
+        <p class="video-submeta">
+          {% if job.source_type == 'youtube' and job.video_meta.uploader %}
+            Channel: {{ job.video_meta.uploader }}
+          {% elif job.video_meta.filename %}
+            File: {{ job.video_meta.filename }}
+          {% endif %}
+        </p>
+
+        {% if job.source_type == 'youtube' and job.video_meta.youtube_url %}
+        <div style="margin-top:14px;">
+          <a href="{{ job.video_meta.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
+            Watch directly on YouTube &rarr;
+          </a>
+        </div>
+        {% endif %}
+      </aside>
+
+      <!-- RIGHT: SUMMARY PANEL -->
+      <section class="bento-panel" aria-label="Generated Summary">
+        <div class="summary-header-row">
+          <div>
+            <h1 style="margin-bottom:4px;">Your Video Summary</h1>
+            <span style="font-size:0.84rem; color:var(--text-muted);">
+              Generated locally via Ollama ({{ job.summary.model | default('llama3.2:3b') }})
+            </span>
+          </div>
+
+          <div class="summary-actions-bar">
+            <button type="button" id="copy-summary-btn" class="btn btn-secondary btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span>Copy Summary</span>
+            </button>
+
+            <button type="button" id="regenerate-summary-btn" class="btn btn-secondary btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+              <span>Regenerate Summary</span>
+            </button>
+
+            <a href="{{ url_for('download_routes.download_pdf', job_id=job.job_id) }}" id="download-pdf-btn" class="btn btn-primary btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              <span>Download PDF</span>
+            </a>
+
+            <a href="{{ url_for('download_routes.download_txt', job_id=job.job_id) }}" id="download-txt-btn" class="btn btn-secondary btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+              <span>Download TXT</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Search Within Summary -->
+        <div class="search-bar" role="search" aria-label="Search within summary">
+          <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              id="summary-search-input"
+              class="search-input"
+              placeholder="Search within summary..."
+              aria-label="Search within summary"
+            >
+          </div>
+          <div class="search-controls">
+            <span id="search-match-count" class="search-count" aria-live="polite"></span>
+            <button type="button" id="search-prev-btn" class="btn btn-secondary btn-sm" aria-label="Previous search match" disabled>Prev</button>
+            <button type="button" id="search-next-btn" class="btn btn-secondary btn-sm" aria-label="Next search match" disabled>Next</button>
+            <button type="button" id="search-clear-btn" class="btn btn-ghost btn-sm" aria-label="Clear search" disabled>Clear</button>
+          </div>
+        </div>
+
+        <!-- Rendered Summary Sections -->
+        <div id="summary-sections-container" class="summary-sections"></div>
+      </section>
+    </div>
+
+    <script id="job-data" type="application/json">{{ job | tojson }}</script>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/results.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}VideoMind AI — Less Watching. More Understanding.{% endblock %}
+
+{% block content %}
+<section id="home" class="hero-section">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow-pill">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        Local Whisper + Ollama Llama 3.2 3B
+      </span>
+
+      <h1 class="hero-title" data-blur-text data-accent-phrase="More Understanding.">
+        Less Watching. More Understanding.
+      </h1>
+
+      <p class="hero-subtitle">
+        Turn lengthy videos into clear, meaningful summaries with the power of local AI.
+      </p>
+
+      <div class="hero-cta-row">
+        <a href="{{ url_for('workspace_page') }}" class="btn btn-primary btn-lg" id="hero-get-started-btn">
+          <span>Get Started</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+        <a href="#how-it-works" class="btn btn-secondary btn-lg">See How It Works</a>
+      </div>
+
+      <div class="hero-specs">
+        <span class="hero-spec-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
+          Up to 10-minute videos
+        </span>
+        <span class="hero-spec-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          100% local AI summarization
+        </span>
+        <span class="hero-spec-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+          PDF &amp; TXT export
+        </span>
+      </div>
+    </div>
+
+    <div class="hero-bento" aria-label="Video to structured summary preview">
+      <div class="bento-video-mock">
+        <div class="bento-video-top">
+          <span>Video Source Preview</span>
+          <span>08:42 • 1080p</span>
+        </div>
+        <div class="bento-play-row">
+          <div class="bento-play-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <polygon points="7 5 19 12 7 19 7 5"></polygon>
+            </svg>
+          </div>
+          <div>
+            <strong style="display:block; font-size:0.98rem;">Understanding Neural Representations</strong>
+            <span style="font-size:0.8rem; color:#EDBECA;">Audio extracted &rarr; Whisper transcript &rarr; Llama 3.2 3B</span>
+          </div>
+        </div>
+        <div class="bento-wave" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <div class="bento-summary-row">
+        <article class="bento-mini-card">
+          <div class="bento-mini-label">01 • Overview</div>
+          <h3>Structured Insights</h3>
+          <p>Organized into Overview, Detailed Summary, Main Topics, Key Concepts, Takeaways, and Conclusion.</p>
+        </article>
+        <article class="bento-mini-card bento-mini-card--white">
+          <div class="bento-mini-label">02 • Study &amp; Export</div>
+          <h3>Search &amp; Download</h3>
+          <p>Watch alongside your summary, jump between keyword matches, regenerate, or export to PDF and TXT.</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="section-block">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow-pill"><span class="eyebrow-dot" aria-hidden="true"></span>Capabilities</span>
+      <h2 class="section-title">Crafted for Clarity, Privacy, and Speed</h2>
+      <p class="section-desc">
+        Every feature is engineered to turn spoken video content into structured, searchable knowledge on everyday hardware.
+      </p>
+    </div>
+
+    <div class="bento-grid-3">
+      <article class="feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L15 8.5L22 9.5L17 14.5L18.2 21.5L12 18L5.8 21.5L7 14.5L2 9.5L9 8.5Z"></path></svg>
+        </div>
+        <h3>AI-Powered Summaries</h3>
+        <p>Generate thorough, well-organized English summaries grounded strictly in the actual spoken transcript.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="4"></rect><polygon points="10 9 16 12 10 15 10 9"></polygon></svg>
+        </div>
+        <h3>YouTube Video Support</h3>
+        <p>Paste any public YouTube video link up to 10 minutes long to extract audio and summarize without clutter.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+        </div>
+        <h3>Video Upload</h3>
+        <p>Drag and drop MP4, MOV, MKV, WEBM, or AVI files directly in your browser and watch while reading.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </div>
+        <h3>Detailed Insights</h3>
+        <p>Explore six clean sections, search inside your summary with match navigation, or regenerate a fresh take.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        </div>
+        <h3>PDF and TXT Downloads</h3>
+        <p>Export publication-ready PDFs or clean plain-text notes for your study archive, team docs, or offline reading.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line></svg>
+        </div>
+        <h3>Local AI Processing</h3>
+        <p>Powered by OpenAI Whisper and Ollama Llama 3.2 3B locally—no paid AI APIs and optimized for 8 GB RAM.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="how-it-works" class="section-block">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow-pill"><span class="eyebrow-dot" aria-hidden="true"></span>Workflow</span>
+      <h2 class="section-title">How VideoMind AI Works</h2>
+      <p class="section-desc">Three transparent steps from raw video to structured understanding.</p>
+    </div>
+
+    <div class="steps-grid">
+      <article class="step-card">
+        <div class="step-number">01</div>
+        <h3>Upload or paste a video link.</h3>
+        <p>Choose a local video file (MP4, MOV, MKV, WEBM, AVI) or paste a public YouTube link under 10 minutes.</p>
+      </article>
+
+      <article class="step-card">
+        <div class="step-number">02</div>
+        <h3>AI extracts and understands the content.</h3>
+        <p>FFmpeg extracts clean audio, Whisper transcribes speech accurately, and Ollama Llama 3.2 3B synthesizes the transcript.</p>
+      </article>
+
+      <article class="step-card">
+        <div class="step-number">03</div>
+        <h3>Receive a detailed summary.</h3>
+        <p>Review your video alongside a structured breakdown, search key terms, copy, regenerate, or download PDF and TXT.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="section-block">
+  <div class="container">
+    <div class="about-bento">
+      <div>
+        <span class="eyebrow-pill"><span class="eyebrow-dot" aria-hidden="true"></span>About VideoMind AI</span>
+        <h2 class="section-title">Built for Deep Focus Without Cloud Lock-In</h2>
+        <p class="section-desc" style="margin-bottom: 18px;">
+          VideoMind AI helps students, researchers, developers, and lifelong learners absorb lectures, tutorials,
+          and talks faster. By running speech recognition with Whisper and summarization with Ollama Llama 3.2 3B
+          directly on your laptop, your media stays on your machine with zero subscription fees.
+        </p>
+        <a href="{{ url_for('workspace_page') }}" class="btn btn-primary">Open Video Workspace</a>
+      </div>
+
+      <div class="about-highlights">
+        <div class="about-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>Sequential model execution tuned for 8 GB RAM</span>
+        </div>
+        <div class="about-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>Automatic temporary media cleanup after processing</span>
+        </div>
+        <div class="about-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>No accounts, no databases, and no paid external APIs</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
